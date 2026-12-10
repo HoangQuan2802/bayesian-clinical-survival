@@ -1,0 +1,28 @@
+# Data (never commit; recreate with src/data/ingestion.py)
+/data/
+
+# Model artifacts and experiment tracking
+/artifacts/
+/mlruns/
+mlflow.db
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environments and secrets
+.venv/
+.env
+
+# Editor and tools
+.vscode/
+.claude/
+
+# Personal planning files
+/Project Instructions.txt
+/*.png
