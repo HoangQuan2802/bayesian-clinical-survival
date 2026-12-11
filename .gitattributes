@@ -1,0 +1,2 @@
+# Keep the model bundle byte-for-byte identical so that checksums stay valid.
+model_bundle/** -text
