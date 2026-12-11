@@ -75,3 +75,13 @@ Bayesian Log-Normal AFT with group-specific sigma.
 other models and beats the standard Cox model on prediction error, but it is less
 accurate than Random Survival Forest and stratified Cox (IBS about 3% higher than
 the best). Its advantage is individual-level uncertainty, not accuracy.
+
+## Uncertainty and subgroup analysis (test set)
+- Underrepresented patients have wider 95% credible intervals for 90-day survival:
+  dementia (n = 200 in training) 11.8 points vs 6.8 points without dementia.
+- Intervals generally narrow as subgroup size grows.
+- Calibration by subgroup: worst for Coma (predicted 0.42, observed 0.23).
+  Age groups are within 4 points.
+- Key limitation: credible intervals reflect parameter uncertainty, not model
+  misspecification. The Coma error is about twice the interval width.
+- Subgroups in the test set are small (45 to 533 patients).
