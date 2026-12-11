@@ -1,12 +1,13 @@
 """Survival predictions from saved posterior samples of the Bayesian AFT models."""
 
-import arviz as az
 import numpy as np
 from scipy.stats import norm
 
 
 def load_posterior(path, thin: int = 10) -> dict:
     """Load posterior samples, keeping every `thin`-th one to save time and memory."""
+    import arviz as az  # only needed for training outputs, not by the API
+
     posterior = az.from_netcdf(path).posterior.stack(sample=("chain", "draw"))
 
     # The Log-Normal model has a "sigma" parameter; the Weibull model has "shape".
@@ -53,3 +54,16 @@ def predict_survival_samples(posterior: dict, features, groups, times) -> np.nda
 
     # Weibull: the location is log(scale) and the spread is the shape k.
     return np.exp(-((times / np.exp(location)) ** spread))
+
+def load_exported_posterior(path) -> dict:
+    """Load the lightweight NumPy export used for inference."""
+    # allow_pickle=False means the file cannot execute code when loaded.
+    with np.load(path, allow_pickle=False) as data:
+        return {
+            "distribution": str(data["distribution"]),
+            "intercept": data["intercept"],
+            "beta": data["beta"],
+            "spread": data["spread"],
+            "feature_names": data["feature_names"].tolist(),
+            "group_names": data["group_names"].tolist(),
+        }

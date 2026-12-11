@@ -1,0 +1,17 @@
+{
+  "model_version": "1.0.0",
+  "created_at_utc": "2026-12-11T17:01:43.328777+00:00",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "pandas": "2.3.3"
+  },
+  "files": {
+    "feature_schema.json": "90e157926d5d7a91c9097fe3849109c7b8c58592d0623c759e161cc679324623",
+    "metrics.json": "4530007accd9df1d3ef59bf92be39410b079ca2f47cab55249c925d55f55f236",
+    "model_config.json": "58fcf2de069e3a64b97c5b070de24fa97021e3a0e69dc4da6be550e186c4ee81",
+    "posterior_samples.npz": "6d68deb652f7ac9d2e32a48616bdf15b797a00007c29f315594b1c09ed3ddb37",
+    "preprocessor.joblib": "0557ded42d51f21592c19a59e5b939bfe117a25db1e9b31b729e4c1a82d1dba9"
+  }
+}

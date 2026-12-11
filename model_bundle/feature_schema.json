@@ -1,0 +1,52 @@
+{
+  "numeric": {
+    "age": {
+      "min": 18.04199,
+      "max": 100.849
+    },
+    "num.co": {
+      "min": 0.0,
+      "max": 8.0
+    },
+    "meanbp": {
+      "min": 18.0,
+      "max": 195.0
+    },
+    "crea": {
+      "min": 0.19998169,
+      "max": 21.5
+    },
+    "alb": {
+      "min": 0.5,
+      "max": 6.2998047
+    },
+    "wblc": {
+      "min": 0.0,
+      "max": 200.0
+    }
+  },
+  "categorical": {
+    "sex": [
+      "female",
+      "male"
+    ],
+    "dzgroup": [
+      "ARF/MOSF w/Sepsis",
+      "CHF",
+      "COPD",
+      "Cirrhosis",
+      "Colon Cancer",
+      "Coma",
+      "Lung Cancer",
+      "MOSF w/Malig"
+    ],
+    "diabetes": [
+      0,
+      1
+    ],
+    "dementia": [
+      0,
+      1
+    ]
+  }
+}
