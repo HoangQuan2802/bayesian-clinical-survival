@@ -58,3 +58,20 @@ Bayesian Log-Normal AFT with group-specific sigma.
 ## Planned subgroup analyses (defined before using the test set)
 1. Disease group (dzgroup)
 2. Age: under 65 vs 65 and over
+
+## Final test results (test set used once)
+
+| Model | C-index | Brier 30 | Brier 90 | Brier 180 | IBS |
+|---|---|---|---|---|---|
+| Kaplan-Meier | 0.500 | 0.197 | 0.236 | 0.249 | 0.225 |
+| Cox | 0.648 | 0.186 | 0.218 | 0.223 | 0.207 |
+| Cox stratified | 0.653 | 0.170 | 0.207 | 0.219 | 0.197 |
+| Random Survival Forest | 0.657 | 0.170 | 0.204 | 0.217 | 0.195 |
+| Bayesian Weibull (shared shape) | 0.647 | 0.189 | 0.220 | 0.225 | 0.210 |
+| Bayesian Weibull (group shape) | 0.648 | 0.179 | 0.214 | 0.224 | 0.204 |
+| Bayesian Log-Normal (final) | 0.649 | 0.177 | 0.211 | 0.222 | 0.201 |
+
+**Conclusion:** The Bayesian Log-Normal model discriminates about as well as the
+other models and beats the standard Cox model on prediction error, but it is less
+accurate than Random Survival Forest and stratified Cox (IBS about 3% higher than
+the best). Its advantage is individual-level uncertainty, not accuracy.
