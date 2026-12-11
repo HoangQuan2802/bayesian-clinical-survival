@@ -43,5 +43,18 @@ several disease groups. Group-specific shapes fix most of it, but early mortalit
 is still underestimated for Coma, ARF/MOSF, Cirrhosis, and MOSF w/Malig.
 
 ## Next step
-Compare Cox, stratified Cox, and both Bayesian models on the validation set
-(C-index, Brier score, calibration).
+adding Random Survival Forest and Bayesian Log-Normal AFT
+Compare Cox, stratified Cox, both Bayesian models, random survival forest and Bayesian Log Normal on the validation set
+(C-index, Brier score, IBS and calibration).
+
+## Final model decision (made on validation data, before using the test set)
+Bayesian Log-Normal AFT with group-specific sigma.
+
+- Validation IBS 0.1964 (best: stratified Cox 0.1943; Weibull group shape 0.1981)
+- Better 90-day calibration than the Weibull model for high-risk patients
+- Chosen because it provides credible intervals for individual patients
+- Limitation: early mortality is still underestimated, mainly for Coma
+
+## Planned subgroup analyses (defined before using the test set)
+1. Disease group (dzgroup)
+2. Age: under 65 vs 65 and over
