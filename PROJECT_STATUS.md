@@ -1,7 +1,7 @@
 # Project Status
 
 ## Current phase
-Cox baseline complete. Next: Bayesian Weibull AFT model.
+Bayesian modeling complete. Next: model evaluation on the validation set.
 
 ## Problem definition
 - **Prediction origin:** study day 3 (landmark)
@@ -30,5 +30,18 @@ The test set has not been used.
 - Kaplan-Meier curves cross between disease groups, so a Weibull model with a
   shared shape parameter may be misspecified
 
+## Bayesian models
+Weibull AFT, NUTS (nutpie), 4 chains x 1,000 draws after 1,000 tuning steps, seed 42.
+Priors: intercept ~ Normal(log 180, 1), beta ~ Normal(0, 0.5), shape ~ LogNormal(0, 0.5).
+
+- **Shared shape:** k = 0.48. r_hat = 1.00, no divergences.
+- **Group-specific shape:** k from 0.34 (Coma) to 0.70 (Colon Cancer).
+  r_hat = 1.00, ESS > 1,600, no divergences.
+
+Posterior predictive checks: the shared-shape model misses the curve shape in
+several disease groups. Group-specific shapes fix most of it, but early mortality
+is still underestimated for Coma, ARF/MOSF, Cirrhosis, and MOSF w/Malig.
+
 ## Next step
-Specify priors and implement the Bayesian Weibull AFT model in PyMC.
+Compare Cox, stratified Cox, and both Bayesian models on the validation set
+(C-index, Brier score, calibration).
