@@ -1,0 +1,59 @@
+name: CI
+
+# Run on every push to main and on every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The workflow only needs to read the code.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          # Reuse downloaded packages to make later runs faster.
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # Lint first because it fails in seconds.
+      - name: Lint
+        run: ruff check .
+
+      # Tests use synthetic data and the committed bundle: no patient data, no MCMC.
+      - name: Test
+        run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    # Build images only when the code has passed the tests.
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and start containers
+        run: docker compose up --build --detach --wait
+
+      # A smoke test checks that the running containers really answer.
+      - name: Smoke test
+        run: |
+          curl --fail http://localhost:8000/health
+          curl --fail -X POST http://localhost:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"age":65,"sex":"male","dzgroup":"COPD","num_co":2,"diabetes":true,"dementia":false}'
+          curl --fail --retry 10 --retry-delay 3 --retry-all-errors \
+            http://localhost:8501/_stcore/health
+
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs
