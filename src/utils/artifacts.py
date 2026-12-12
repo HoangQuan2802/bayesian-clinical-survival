@@ -22,24 +22,12 @@ from src.inference.posterior import (
     predict_survival_samples,
 )
 from src.utils.mlflow_tracking import mcmc_diagnostics
+from src.utils.release_check import check_quality_gate
 
 MODEL_VERSION = "1.0.0"
 POSTERIOR_PATH = PROJECT_ROOT / "artifacts" / "posterior_lognormal.nc"
 TEST_METRICS_PATH = PROJECT_ROOT / "artifacts" / "test_metrics.csv"
 BUNDLE_DIR = PROJECT_ROOT / "model_bundle"
-
-
-def check_quality_gate(diagnostics: dict) -> None:
-    """Refuse to export a model whose MCMC sampling did not converge."""
-    failures = []
-    if diagnostics["max_r_hat"] > 1.01:
-        failures.append(f"r_hat too high: {diagnostics['max_r_hat']}")
-    if diagnostics["min_ess_bulk"] < 400 or diagnostics["min_ess_tail"] < 400:
-        failures.append("effective sample size below 400")
-    if diagnostics["divergences"] > 0:
-        failures.append(f"{diagnostics['divergences']} divergences")
-    if failures:
-        raise ValueError("Quality gate failed: " + "; ".join(failures))
 
 
 def build_feature_schema(train: pd.DataFrame) -> dict:

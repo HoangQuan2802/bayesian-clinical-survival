@@ -1,0 +1,62 @@
+name: CD
+
+# Runs only when a version tag such as v1.0.0 is pushed.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+# Writing packages is required to publish images to GHCR.
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint and test
+        run: |
+          ruff check .
+          pytest -v
+
+      # Stops the release if the model is modified, unconverged, or unskilled.
+      - name: Check the model bundle
+        run: python -m src.utils.release_check
+
+      - name: Build and start containers
+        run: docker compose up --build --detach --wait
+
+      - name: Smoke test
+        run: |
+          curl --fail -X POST http://localhost:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"age":65,"sex":"male","dzgroup":"COPD","num_co":2,"diabetes":true,"dementia":false}'
+          curl --fail --retry 10 --retry-delay 3 --retry-all-errors \
+            http://localhost:8501/_stcore/health
+
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      # Push exactly the images that were just tested, without rebuilding them.
+      - name: Publish images
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"   # GHCR names must be lowercase
+          for image in survivalai-api survivalai-app; do
+            for tag in "$GITHUB_REF_NAME" latest; do
+              docker tag "$image" "ghcr.io/$owner/$image:$tag"
+              docker push "ghcr.io/$owner/$image:$tag"
+            done
+          done
