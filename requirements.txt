@@ -1,0 +1,8 @@
+# Everything needed to reproduce the data pipeline, training, and evaluation.
+-r requirements-dev.txt
+ucimlrepo==0.0.7
+scikit-survival==0.28.0
+nutpie==0.16.8
+mlflow==3.18.1
+matplotlib==3.11.2
+ipykernel==7.4.0
