@@ -234,3 +234,7 @@ notebooks/      exploration and Bayesian diagnostics
 tests/          automated tests
 docs/figures/   figures
 ```
+## License
+
+Code is released under the [MIT License](LICENSE). The SUPPORT2 data has its own
+terms; see the dataset page.

@@ -15,10 +15,6 @@ Release v1.0.0 published. Documentation phase, nearly complete.
 - Automated tests, Ruff, CI, and CD to GitHub Container Registry
 - README, data card, model card
 
-## Remaining
-- LICENSE
-- CV summary
-
 ## Optional, not started
 - DeepHit comparison
 - Sensitivity analysis: impute albumin with 3.5 instead of the median
@@ -95,6 +91,3 @@ individual-level uncertainty, not accuracy.
 - Credible intervals do not cover model misspecification
 - No authentication or monitoring in the service
 - The first push of each new GHCR package was denied; a re-run succeeded
-
-## Next step
-Add a LICENSE, then write the CV summary.
