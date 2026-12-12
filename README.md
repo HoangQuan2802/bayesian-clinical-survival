@@ -23,22 +23,7 @@ Given a patient's profile on study day 3, the system returns:
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Training["Training (local)"]
-        A[SUPPORT2 data] --> B[Cohort and split]
-        B --> C[Preprocessing]
-        C --> D[Models]
-        D --> E[Evaluation and MLflow]
-        E --> F[Quality gate]
-    end
-    F --> G[(model_bundle)]
-    subgraph Serving["Serving (Docker)"]
-        G --> H[FastAPI]
-        H --> I[Streamlit app]
-    end
-    I --> J((User))
-```
+![System architecture](docs/figures/architecture.svg)
 
 No MCMC runs at prediction time: the API reads saved posterior samples.
 
