@@ -1,0 +1,10 @@
+# Ignore everything, then allow only what the API needs.
+# This keeps patient data and local files out of the image.
+*
+!requirements-inference.txt
+!api
+!src
+!model_bundle
+!requirements-app.txt
+!app
+**/__pycache__

@@ -1,0 +1,21 @@
+services:
+  api:
+    build: .
+    image: survivalai-api
+    ports:
+      - "8000:8000"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    image: survivalai-app
+    environment:
+      # Containers reach each other by service name, not by localhost.
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        # Start the app only after the API has passed its health check.
+        condition: service_healthy

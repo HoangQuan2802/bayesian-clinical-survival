@@ -1,0 +1,5 @@
+# Libraries needed by the Streamlit web app only.
+streamlit==1.68.0
+altair==6.4.0
+pandas==2.3.3
+requests==2.34.2
