@@ -2,7 +2,7 @@
 
 import json
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib.metadata import version
 
 import numpy as np
@@ -119,7 +119,7 @@ def main() -> None:
     files = sorted(p for p in BUNDLE_DIR.iterdir() if p.name != "manifest.json")
     write_json("manifest.json", {
         "model_version": MODEL_VERSION,
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
         "packages": {p: version(p) for p in ["numpy", "scipy", "scikit-learn", "pandas"]},
         "files": {p.name: compute_sha256(p) for p in files},
     })

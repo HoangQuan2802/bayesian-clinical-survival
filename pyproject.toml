@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+# Lets tests import "src" and "api" from the project root.
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+# Notebooks are exploratory records, so they are not linted.
+extend-exclude = ["notebooks"]

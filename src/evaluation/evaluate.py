@@ -1,9 +1,10 @@
 """Compare all survival models on the validation set."""
 
+import argparse
+
 import joblib
 import numpy as np
 import pandas as pd
-import argparse
 from lifelines import KaplanMeierFitter
 from sksurv.metrics import (
     brier_score,

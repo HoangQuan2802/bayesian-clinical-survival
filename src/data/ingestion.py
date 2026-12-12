@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ucimlrepo import fetch_ucirepo
@@ -35,7 +35,7 @@ def download_support2() -> None:
         "dataset_id": DATASET_ID,
         "name": dataset.metadata.name,
         "url": "https://archive.ics.uci.edu/dataset/880/support2",
-        "downloaded_at_utc": datetime.now(timezone.utc).isoformat(),
+        "downloaded_at_utc": datetime.now(UTC).isoformat(),
         "n_rows": df.shape[0],
         "n_columns": df.shape[1],
         "sha256": compute_sha256(DATA_PATH),
