@@ -1,7 +1,29 @@
 # Project Status
 
 ## Current phase
-Bayesian modeling complete. Next: model evaluation on the validation set.
+Release v1.0.0 published. Documentation phase, nearly complete.
+
+## Completed
+- Data ingestion, cohort building, EDA, leakage review
+- Kaplan-Meier, Cox, stratified Cox, Random Survival Forest
+- Bayesian Weibull (shared and group shape) and Log-Normal AFT
+- Prior and posterior predictive checks, MCMC diagnostics
+- Censoring-aware evaluation, calibration, uncertainty and subgroup analysis
+- MLflow tracking and versioned model bundle
+- FastAPI service and Streamlit app
+- Docker and Docker Compose
+- Automated tests, Ruff, CI, and CD to GitHub Container Registry
+- README, data card, model card
+
+## Remaining
+- LICENSE
+- CV summary
+
+## Optional, not started
+- DeepHit comparison
+- Sensitivity analysis: impute albumin with 3.5 instead of the median
+- Calibration by sex and race
+- Makefile
 
 ## Problem definition
 - **Prediction origin:** study day 3 (landmark)
@@ -18,70 +40,61 @@ Bayesian modeling complete. Next: model evaluation on the validation set.
 
 ## Data split
 70/15/15 stratified by event, seed 42: train 6,276 / validation 1,345 / test 1,346.
-The test set has not been used.
+The test set has been used once. Do not use it for further model changes.
 
-## Results so far
-- Kaplan-Meier (train): S(30) = 0.727, S(90) = 0.612, S(180) = 0.536, median 245 days
-- Cox PH: C-index 0.646 (train), 0.650 (validation)
+## Model specifications
+- **Cox:** standard, and stratified by `dzgroup`
+- **Random Survival Forest:** 100 trees, `max_features="sqrt"`, min leaf size 20
+- **Weibull AFT:** shared shape, or one shape per disease group
+- **Log-Normal AFT (final):** one sigma per disease group
+
+## Priors
+- intercept ~ Normal(log 180, 1)
+- beta ~ Normal(0, 0.5)
+- Weibull shape ~ LogNormal(0, 0.5)
+- Log-Normal sigma ~ LogNormal(log 2, 0.5)
+
+## MCMC settings
+NUTS (nutpie), 4 chains x 1,000 draws after 1,000 tuning steps, target_accept 0.9,
+seed 42.
+
+## Diagnostics
+- All Bayesian models: r_hat 1.00, no divergences
+- Final model: min bulk ESS 1,483, min tail ESS 2,009
+- Group-specific Weibull shape: 0.34 (Coma) to 0.70 (Colon Cancer)
+
+## Model decision (made on validation data)
+Bayesian Log-Normal AFT: validation IBS 0.1964 (stratified Cox 0.1943, Weibull group
+shape 0.1981) and better 90-day calibration than the Weibull model for high-risk
+patients. Chosen for individual credible intervals.
+
+## Test results
+IBS: Random Survival Forest 0.195, stratified Cox 0.197, Log-Normal 0.201, Cox 0.207,
+Kaplan-Meier 0.225. C-index of the final model: 0.649. Full table in the README.
+
+**Conclusion:** the final model is not the most accurate. Its advantage is
+individual-level uncertainty, not accuracy.
+
+## Subgroup findings
+- Planned before testing: disease group and age group
+- Added later, exploratory: dementia
+- Coma survival is overestimated (predicted 0.42, observed 0.23)
+- Smaller subgroups generally have wider credible intervals
+
+## Existing artifacts
+- `model_bundle/` (committed): posterior samples, preprocessor, schema, config,
+  metrics, checksums
+- `artifacts/` (local only): full posteriors (`.nc`), fitted models, metric tables
+- MLflow database (local only): `mlflow.db`
+- Images: `ghcr.io/hoangquan2802/survivalai-api` and `survivalai-app`, tag `v1.0.0`
 
 ## Known issues
-- Cox PH: proportional hazards strongly violated for dzgroup (max test statistic 183)
-- Stratifying by dzgroup resolves it (max 9.9; mild violations remain for age, diabetes)
-- Kaplan-Meier curves cross between disease groups, so a Weibull model with a
-  shared shape parameter may be misspecified
-
-## Bayesian models
-Weibull AFT, NUTS (nutpie), 4 chains x 1,000 draws after 1,000 tuning steps, seed 42.
-Priors: intercept ~ Normal(log 180, 1), beta ~ Normal(0, 0.5), shape ~ LogNormal(0, 0.5).
-
-- **Shared shape:** k = 0.48. r_hat = 1.00, no divergences.
-- **Group-specific shape:** k from 0.34 (Coma) to 0.70 (Colon Cancer).
-  r_hat = 1.00, ESS > 1,600, no divergences.
-
-Posterior predictive checks: the shared-shape model misses the curve shape in
-several disease groups. Group-specific shapes fix most of it, but early mortality
-is still underestimated for Coma, ARF/MOSF, Cirrhosis, and MOSF w/Malig.
+- Proportional hazards strongly violated for `dzgroup` in the standard Cox model
+- Early mortality underestimated for Coma, MOSF with malignancy, ARF/MOSF with
+  sepsis, and cirrhosis
+- Credible intervals do not cover model misspecification
+- No authentication or monitoring in the service
+- The first push of each new GHCR package was denied; a re-run succeeded
 
 ## Next step
-adding Random Survival Forest and Bayesian Log-Normal AFT
-Compare Cox, stratified Cox, both Bayesian models, random survival forest and Bayesian Log Normal on the validation set
-(C-index, Brier score, IBS and calibration).
-
-## Final model decision (made on validation data, before using the test set)
-Bayesian Log-Normal AFT with group-specific sigma.
-
-- Validation IBS 0.1964 (best: stratified Cox 0.1943; Weibull group shape 0.1981)
-- Better 90-day calibration than the Weibull model for high-risk patients
-- Chosen because it provides credible intervals for individual patients
-- Limitation: early mortality is still underestimated, mainly for Coma
-
-## Planned subgroup analyses (defined before using the test set)
-1. Disease group (dzgroup)
-2. Age: under 65 vs 65 and over
-
-## Final test results (test set used once)
-
-| Model | C-index | Brier 30 | Brier 90 | Brier 180 | IBS |
-|---|---|---|---|---|---|
-| Kaplan-Meier | 0.500 | 0.197 | 0.236 | 0.249 | 0.225 |
-| Cox | 0.648 | 0.186 | 0.218 | 0.223 | 0.207 |
-| Cox stratified | 0.653 | 0.170 | 0.207 | 0.219 | 0.197 |
-| Random Survival Forest | 0.657 | 0.170 | 0.204 | 0.217 | 0.195 |
-| Bayesian Weibull (shared shape) | 0.647 | 0.189 | 0.220 | 0.225 | 0.210 |
-| Bayesian Weibull (group shape) | 0.648 | 0.179 | 0.214 | 0.224 | 0.204 |
-| Bayesian Log-Normal (final) | 0.649 | 0.177 | 0.211 | 0.222 | 0.201 |
-
-**Conclusion:** The Bayesian Log-Normal model discriminates about as well as the
-other models and beats the standard Cox model on prediction error, but it is less
-accurate than Random Survival Forest and stratified Cox (IBS about 3% higher than
-the best). Its advantage is individual-level uncertainty, not accuracy.
-
-## Uncertainty and subgroup analysis (test set)
-- Underrepresented patients have wider 95% credible intervals for 90-day survival:
-  dementia (n = 200 in training) 11.8 points vs 6.8 points without dementia.
-- Intervals generally narrow as subgroup size grows.
-- Calibration by subgroup: worst for Coma (predicted 0.42, observed 0.23).
-  Age groups are within 4 points.
-- Key limitation: credible intervals reflect parameter uncertainty, not model
-  misspecification. The Coma error is about twice the interval width.
-- Subgroups in the test set are small (45 to 533 patients).
+Add a LICENSE, then write the CV summary.
