@@ -23,7 +23,7 @@ Given a patient's profile on study day 3, the system returns:
 
 ## Architecture
 
-![System architecture](docs/figures/architecture.svg)
+![System architecture](docs/figures/architecture_v2_fixed.png)
 
 No MCMC runs at prediction time: the API reads saved posterior samples.
 
