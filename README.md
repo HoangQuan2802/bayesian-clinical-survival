@@ -213,6 +213,11 @@ Kaplan-Meier.
 - Publishing images is not a production deployment: there is no authentication or
   monitoring.
 
+## Documentation
+
+- [Model card](docs/model_card.md)
+- [Data card](docs/data_card.md)
+
 ## Beyond healthcare
 
 The same time-to-event approach with censoring and uncertainty applies to customer
